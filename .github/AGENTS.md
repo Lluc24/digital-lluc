@@ -1,4 +1,4 @@
 # CI: GitHub Actions.
 - Every PR runs the `make check` steps per area plus a Conventional Commit check on the title.
-- `review.yml`: Claude Code reviews every non-draft PR against AGENTS.md as inline comments on real problems only, silent when clean; needs `CLAUDE_CODE_OAUTH_TOKEN` as an Actions secret.
+- `review.yml`: Claude Code reviews every non-draft PR against AGENTS.md as inline comments on real problems only, silent when clean, skipping problems an existing inline thread already raised; needs `CLAUDE_CODE_OAUTH_TOKEN` as an Actions secret.
 - Actions pinned to a major version; Dependabot updates them and every dependency weekly.
