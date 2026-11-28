@@ -63,6 +63,11 @@ from digital_lluc.persona import ProfileDocument, compose_system_prompt
 from digital_lluc.recordings import LocalDirectoryRecordingStore, VercelBlobRecordingStore
 from digital_lluc.sentry import init_sentry
 from digital_lluc.slack_activity import notify_session_started
+from digital_lluc.slack_recordings import (
+    SlackChannelId,
+    SlackRecordingChannel,
+    post_session_recording,
+)
 
 _PROFILE_FILE_NAMES = ("BACKGROUND.yaml", "PERSONAL.yaml")
 _RECORDING_SAMPLE_RATE_HZ = 16000
@@ -88,6 +93,8 @@ class _BaseBotSettings(BaseSettings):
 class CloudBotSettings(_BaseBotSettings):
     deployment: Literal["cloud"]
     blob_read_write_token: SecretStr
+    slack_bot_token: SecretStr
+    slack_activity_channel_id: SlackChannelId
 
 
 class LocalBotSettings(_BaseBotSettings):
@@ -156,6 +163,24 @@ def recording_store(settings: CloudBotSettings | LocalBotSettings) -> RecordingS
             return VercelBlobRecordingStore()
         case LocalBotSettings():
             return LocalDirectoryRecordingStore(settings.recordings_dir)
+        case _:
+            assert_never(settings)
+
+
+async def save_recording(
+    settings: CloudBotSettings | LocalBotSettings, recording: SessionRecording
+) -> None:
+    """Post: the recording is stored; in the cloud it is then also posted to Slack."""
+    await recording_store(settings).save(recording)
+    logger.info(f"🗂️ recorded session {recording.request.session_id}")
+    match settings:
+        case CloudBotSettings():
+            await post_session_recording(
+                SlackRecordingChannel(settings.slack_bot_token, settings.slack_activity_channel_id),
+                recording,
+            )
+        case LocalBotSettings():
+            pass
         case _:
             assert_never(settings)
 
@@ -289,7 +314,8 @@ async def run_session(
         logger.info("🏁 pipeline finished")
         if goodbye is not None:
             goodbye.cancel()
-        await recording_store(settings).save(
+        await save_recording(
+            settings,
             SessionRecording(
                 request=request,
                 started_at=started_at,
@@ -297,9 +323,8 @@ async def run_session(
                 token_usage=token_usage_tally.token_usage,
                 transcript=transcript(context),
                 audio=audio_capture.audio,
-            )
+            ),
         )
-        logger.info(f"🗂️ recorded session {request.session_id}")
 
     transport.add_event_handler("on_client_connected", on_client_connected)
     transport.add_event_handler("on_client_disconnected", on_client_disconnected)
