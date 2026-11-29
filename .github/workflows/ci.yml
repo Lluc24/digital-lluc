@@ -34,10 +34,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      - run: uv sync --all-packages --all-extras --locked
+      - run: uv sync --all-packages --all-extras --group eval --locked
       - run: uv run ruff format --check
       - run: uv run ruff check
-      - run: uv run mypy backend/src
+      - run: uv run mypy backend/src backend/evals
 
   frontend:
     runs-on: ubuntu-latest
