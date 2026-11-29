@@ -1,78 +1,67 @@
-# my-site — talk to digital-lluc
+# my-site: talk to digital-lluc
 
-![Next.js](https://img.shields.io/badge/Next.js_16-black?logo=nextdotjs)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/Python_3.13-3776AB?logo=python&logoColor=white)
-![Pipecat](https://img.shields.io/badge/Pipecat-1.10.0-7ee787)
-![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)
-![Status](https://img.shields.io/badge/status-pre--launch-e3b341)
-
-My personal website. The main product is not a portfolio — it's a
-conversation: **digital-lluc**, a first-person AI version of me you can
-talk to by voice or text, built on the same Pipecat stack I work on
+My personal website, [lluc.sh](https://lluc.sh). The main product is not a
+portfolio, it is a conversation: **digital-lluc**, a first-person AI version of
+me you can talk to by voice or text, built on the same Pipecat stack I work on
 professionally.
 
 ```mermaid
 flowchart LR
-    V([Visitor]) -->|https| W[web/ · Next.js on Vercel]
-    W -->|OAuth| A[(Google / GitHub)]
-    W -->|"POST /api/agent/start<br/>(session + daily cap)"| U[(Upstash Redis)]
-    W -->|start| PC[Pipecat Cloud]
-    PC --> B[bot/ · digital-lluc]
+    V([Visitor]) -->|https| F[frontend/ · Next.js on Vercel]
+    F -->|OAuth| A[(Google / GitHub)]
+    F -->|"POST /v1/sessions<br/>(short-lived token)"| S[backend/ · FastAPI session API on Vercel]
+    S -->|daily cap| U[(Upstash Redis)]
+    S -->|start| PC[Pipecat Cloud]
+    PC --> B[backend/ · Pipecat bot]
     V <-->|"WebRTC (Daily)<br/>voice + text"| B
-    B -->|audio| D[Deepgram · STT]
-    D --> C[GPT · OpenAI]
+    B --> D[Deepgram · STT]
+    D --> C[OpenAI · LLM]
     C --> K[Cartesia · TTS]
-    K -->|audio| B
     B -.reads.-> P[profile/ · BACKGROUND.yaml + PERSONAL.yaml]
+    B -->|recording| R[(Vercel Blob + Slack)]
 ```
 
-## One feature, four modes
+## One session, three modes
 
-The console on the landing page is a single Pipecat session; the audio
-toggles select the modality — transcript always visible, typing always
-available:
+The conversation on the landing page is a single Pipecat session. The transcript
+is always visible and typing is always available; the two toggles pick the rest:
 
-| mic | voice out | you get                          |
-| --- | --------- | -------------------------------- |
-| off | off       | text chat                        |
-| off | on        | type, read + hear the replies    |
-| on  | on        | full voice conversation          |
+| mic | voice out | you get                       |
+| --- | --------- | ----------------------------- |
+| off | off       | text chat                     |
+| off | on        | type, read and hear replies   |
+| on  | on        | full voice conversation       |
 
 ## Layout
 
-- `web/` — Next.js 16 app (Vercel): terminal-style console UI, Auth.js
-  (Google + GitHub), `/api/agent/start` with a per-user daily session cap
-  (Upstash Redis), blog scaffolding under `content/blog/`.
-- `bot/` — Pipecat bot (Pipecat Cloud): Deepgram (STT) → OpenAI (LLM) →
-  Cartesia (TTS) pipeline, persona compiled from `profile/`, hard
-  session/idle timeouts.
-- `profile/` — the canonical background YAML the persona is built from
-  (`BACKGROUND.yaml` synced from the my-profile repo, with the CV-only
-  contact details stripped, plus `PERSONAL.yaml` for everything off the
-  clock).
+- `frontend/`: Next.js app. Signs visitors in (Auth.js, Google and GitHub),
+  asks the backend for a session, and runs the conversation in the browser.
+  Also the blog (`content/blog/`) and the privacy page.
+- `backend/`: one Python package, `digital_lluc`, with two entry points that
+  share one domain: `api.py` (FastAPI session API with a per-user daily cap) and
+  `bot.py` (the Pipecat voice bot).
+- `profile/`: the YAML the bot's persona is built from.
+
+`backend/` and `frontend/` each have an `AGENTS.md` with their rules;
+`docs/CODING_RULES.md` applies everywhere.
 
 ## Local development
 
 ```bash
-# bot (terminal 1) — uv-managed (Python >= 3.13, pipecat 1.10.0)
-cd bot && uv sync
-cp .env.example .env   # fill DEEPGRAM_API_KEY, OPENAI_API_KEY, CARTESIA_API_KEY
-uv run bot.py --transport webrtc --port 7080
+make setup                                    # uv sync, pnpm install, git hooks
+cp backend/.env.example backend/.env          # fill the three provider API keys and AUTH_TOKEN_SECRET
+cp frontend/.env.example frontend/.env.local  # same AUTH_TOKEN_SECRET; LOCAL_DEV_USER_EMAIL skips sign-in
 
-# web (terminal 2)
-cd web && npm install
-cp .env.example .env.local   # leave PIPECAT_CLOUD_* empty → uses local bot
-npm run dev
+make dev-bot   # terminal 1: the Pipecat bot on the local runner
+make dev-api   # terminal 2: the session API on :8000
+make dev-web   # terminal 3: the site on :3000
 ```
 
-Set `DEV_ALLOW_ANONYMOUS=1` in `web/.env.local` to skip login while
-developing.
+`make check` runs every check CI runs; `make fix` formats.
 
 ## Deploy
 
-- **Bot**: `docker build -f bot/Dockerfile -t <registry>/digital-lluc:0.1 .`,
-  push, then `pcc deploy` from `bot/` (secrets live in the
-  `digital-lluc-secrets` set on Pipecat Cloud).
-- **Web**: import `web/` as a Vercel project; set the env vars from
-  `web/.env.example` (plus `PIPECAT_CLOUD_*` and Upstash).
+- **Bot**: `deploy-bot.yml` builds `backend/Dockerfile` and deploys it to
+  Pipecat Cloud on every push to `main` that touches the backend or `profile/`.
+- **Session API** and **frontend**: two Vercel projects, with root directories
+  `backend/` and `frontend/`. Their env vars are listed in each `.env.example`.
