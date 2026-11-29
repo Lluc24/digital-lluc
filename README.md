@@ -57,7 +57,9 @@ make dev-api   # terminal 2: the session API on :8000
 make dev-web   # terminal 3: the site on :3000
 ```
 
-`make check` runs every check CI runs; `make fix` formats.
+`make check` runs the lint, type and build checks; `make fix` formats. `make eval`
+talks to the real bot by voice and grades its answers with OpenAI; each run
+spends a little OpenAI, Deepgram and Cartesia credit.
 
 ## Deploy
 

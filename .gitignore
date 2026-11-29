@@ -11,6 +11,7 @@ __pycache__/
 .vscode/
 local/
 recordings/
+eval-runs/
 node_modules/
 .next/
 *.tsbuildinfo
