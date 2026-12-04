@@ -24,3 +24,9 @@ updates:
     multi-ecosystem-group: "all-dependencies"
     commit-message:
       prefix: "build(deps)"
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    patterns: ["*"]
+    multi-ecosystem-group: "all-dependencies"
+    commit-message:
+      prefix: "build(deps)"
