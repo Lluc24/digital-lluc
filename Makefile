@@ -1,11 +1,11 @@
-.PHONY: setup check check-no-tests fix eval dev-api dev-bot dev-web repo-bootstrap
+.PHONY: setup check check-no-tests check-workflows fix eval dev-api dev-bot dev-web repo-bootstrap
 
 setup:
 	uv sync --all-packages --all-extras --group eval
 	cd frontend && pnpm install
 	git config core.hooksPath .githooks
 
-check: check-no-tests
+check: check-no-tests check-workflows
 	uv run ruff format --check
 	uv run ruff check
 	uv run mypy backend/src backend/evals
@@ -16,6 +16,9 @@ check-no-tests:
 	! git ls-files | grep -vE '(^|/)e2e/' | grep -E '(\.(test|spec)\.[cm]?[jt]sx?$$|(^|/)__tests__/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$$)'
 	! git grep -lE '"(vitest|jest|mocha|ava|@testing-library/[a-z-]+)"' -- '*package.json'
 	! git grep -lE '"(pytest|unittest|hypothesis)' -- '*pyproject.toml'
+
+check-workflows:
+	uv run actionlint
 
 fix:
 	uv run ruff format
