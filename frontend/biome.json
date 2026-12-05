@@ -28,7 +28,8 @@
     "rules": {
       "preset": "recommended",
       "style": {
-        "noNonNullAssertion": "error"
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error"
       },
       "suspicious": {
         "noExplicitAny": "error"
