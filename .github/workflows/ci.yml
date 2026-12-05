@@ -36,6 +36,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-packages --all-extras --group eval --locked
+      - run: make check-workflows
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run mypy backend/src backend/evals
