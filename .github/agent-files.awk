@@ -1,4 +1,4 @@
-FNR == 1 { generated = 0; lines = 0 }
+FNR == 1 { seen[FILENAME] = 1; generated = 0; lines = 0 }
 /^<!-- BEGIN:/ { generated = 1 }
 generated { if (/^<!-- END:/) generated = 0; next }
 FILENAME ~ /CLAUDE\.md$/ {
@@ -14,4 +14,7 @@ FNR > 1 && /^# / { print FILENAME ":" FNR ": only line 1 is a # title"; failed =
 /^##/ && !/^## (Layout|Rules|Workflow)$/ {
   print FILENAME ":" FNR ": sections are Layout, Rules and Workflow only"; failed = 1
 }
-END { exit failed }
+END {
+  for (i = 1; i < ARGC; i++) if (!(ARGV[i] in seen)) { print ARGV[i] ": empty"; failed = 1 }
+  exit failed
+}
