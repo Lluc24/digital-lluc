@@ -13,6 +13,7 @@
 - Root AGENTS.md rules apply to TypeScript too.
 - The look is Liquid Glass: reuse `glassClassName`/`pressableClassName` from glass.ts and the
   theme tokens in globals.css; no one-off colors.
+- Don't add UI elements or text unless asked; icons over words, usability first.
 - No `any`, no non-null `!`, no `as` casts except `as const`: biome rejects them. `pnpm check`
   (biome ci, tsc) and `pnpm build` pass before commit.
 
