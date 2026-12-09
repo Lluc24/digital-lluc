@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "biome ci . && next typegen && tsc --noEmit",
+    "check": "biome ci --error-on-warnings . && next typegen && tsc --noEmit",
     "fix": "biome check --write ."
   },
   "dependencies": {
