@@ -21,5 +21,7 @@
 ## Workflow
 - `make check` passes before every commit.
 - Never push to main: branch and PR per CONTRIBUTING.md. Never commit secrets.
+- PR body: a one-line summary, What, Why; plain English, ≤ 15 lines. UI changes add before/after
+  screenshots at xs, sm, md, lg and xl widths, outside the 15 lines.
 - When Claude Code runs sandboxed (e.g. Claude Code on the web) and commits fully on its own, add:
   `Co-Authored-By: Lluc Santamaria Riba <lluc.santa@gmail.com>`
