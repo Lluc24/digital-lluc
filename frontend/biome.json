@@ -36,6 +36,11 @@
       },
       "complexity": {
         "useLiteralKeys": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error"
       }
     }
   },
