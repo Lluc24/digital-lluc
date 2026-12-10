@@ -4,17 +4,13 @@ import { serverEnv } from "@/env";
 import { HTTP_STATUS_BY_SESSION_START, type SessionStart } from "@/session";
 import { startBackendSession } from "@/session-api";
 
-const signedInEmailSchema = z.email();
+const signedInEmailSchema = z.email().nullish();
 
 async function visitorEmail(
   localDevUserEmail: string | undefined,
 ): Promise<string | undefined> {
-  const session = await auth();
-  const signedInEmail = signedInEmailSchema.safeParse(session?.user?.email);
-  return (
-    localDevUserEmail ??
-    (signedInEmail.success ? signedInEmail.data : undefined)
-  );
+  const signedInEmail = signedInEmailSchema.parse((await auth())?.user?.email);
+  return localDevUserEmail ?? signedInEmail ?? undefined;
 }
 
 export async function POST(): Promise<Response> {
