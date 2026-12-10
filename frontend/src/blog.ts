@@ -14,13 +14,15 @@ function readPostFile(slug: string): { meta: PostMeta; markdown: string } {
       "utf-8",
     ),
   );
-  const frontMatter = postFrontMatterSchema.safeParse(data);
-  if (frontMatter.success) {
-    return { meta: { ...frontMatter.data, slug }, markdown: content };
-  }
-  throw new Error(
-    `content/blog/${slug}.md has invalid front matter: ${frontMatter.error.message}`,
-  );
+  return {
+    meta: {
+      ...postFrontMatterSchema.parse(data, {
+        error: () => `invalid front matter in content/blog/${slug}.md`,
+      }),
+      slug,
+    },
+    markdown: content,
+  };
 }
 
 export function listPosts(): PostMeta[] {
