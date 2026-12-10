@@ -44,6 +44,14 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/app/layout.tsx", "src/app/blog/\\[slug\\]/page.tsx"],
+      "linter": {
+        "rules": { "security": { "noDangerouslySetInnerHtml": "off" } }
+      }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {

@@ -51,7 +51,6 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
         </header>
         <div
           className="prose-glass"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered at build time from our own content/blog markdown.
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </article>
