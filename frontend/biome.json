@@ -40,7 +40,18 @@
       "nursery": {
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
-        "useExhaustiveSwitchCases": "error"
+        "useExhaustiveSwitchCases": "error",
+        "noJsRestrictedProperties": {
+          "level": "error",
+          "options": {
+            "entries": [
+              {
+                "property": "safeParse",
+                "message": "Use .parse(), which throws."
+              }
+            ]
+          }
+        }
       }
     }
   },
