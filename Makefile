@@ -25,6 +25,7 @@ check-backend:
 	uv run ruff format --check
 	uv run ruff check
 	uv run mypy backend/src backend/evals
+	uv run lint-imports
 
 check-frontend:
 	cd frontend && pnpm check

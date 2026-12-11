@@ -8,6 +8,7 @@ dev = [
     "types-pyyaml>=6.0",
     "actionlint-py>=1.7.12.25",
     "shellcheck-py>=0.11.0.1",
+    "import-linter>=2.6",
 ]
 eval = ["pipecat-ai[cli]"]
 
@@ -43,3 +44,16 @@ enable_error_code = [
   "ignore-without-code", "redundant-expr", "truthy-bool", "truthy-iterable", "unused-awaitable",
 ]
 plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_package = "digital_lluc"
+
+[[tool.importlinter.contracts]]
+name = "Imports point inward"
+type = "layers"
+layers = [
+  "digital_lluc.api | digital_lluc.bot",
+  "digital_lluc.auth_token : digital_lluc.local : digital_lluc.persona : digital_lluc.pipecat_cloud : digital_lluc.recording_formats : digital_lluc.recordings : digital_lluc.sentry : digital_lluc.slack_activity : digital_lluc.slack_recordings : digital_lluc.slack_text : digital_lluc.upstash",
+  "digital_lluc.application",
+  "digital_lluc.domain",
+]
