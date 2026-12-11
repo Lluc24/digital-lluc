@@ -14,7 +14,7 @@
 - evals/: `pipecat eval` scenarios against the real bot (voice in, voice out, OpenAI judge).
 
 ## Rules
-- `mypy --strict` and ruff clean; config in the root pyproject.toml.
+- `mypy --strict`, ruff and `lint-imports` clean; config in the root pyproject.toml.
 
 ## Workflow
 - `make eval` runs the evals; CI runs them on PRs that touch the backend or `profile/`.
