@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPosts, readPost } from "@/blog";
 import { glassClassName } from "@/glass";
+import { Icon } from "@/icons";
 
 export const dynamicParams = false;
 
@@ -31,9 +32,11 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12">
       <Link
         href="/blog"
-        className="text-night/60 text-sm hover:text-night dark:text-white/60 dark:hover:text-white"
+        aria-label="Blog"
+        title="Blog"
+        className="-ml-3 flex size-11 items-center justify-center text-night/60 hover:text-night dark:text-white/60 dark:hover:text-white"
       >
-        ← Blog
+        <Icon path="m15 18-6-6 6-6" />
       </Link>
       <article
         className={`flex flex-col gap-6 rounded-[32px] px-6 py-8 sm:px-10 ${glassClassName}`}
