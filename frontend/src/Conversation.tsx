@@ -26,6 +26,7 @@ import {
   glassClassName,
   pressableClassName,
 } from "./glass";
+import { Icon, Logo } from "./icons";
 import { type SessionClient, useSessionClient } from "./useSessionClient";
 
 // Keeps a message typed before sign-in across the OAuth redirect.
@@ -73,23 +74,6 @@ const ICON_PATHS = {
     "M11 5 6 9H3v6h3l5 4V5Zm5.5 3.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12",
   send: "M5 12h14m-6-6 6 6-6 6",
 } as const;
-
-function Icon({ path }: { path: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
-  );
-}
 
 function VisitorBubble({
   children,
@@ -200,25 +184,22 @@ function SignInPanel({ unsentMessage }: { unsentMessage: string }) {
     void signIn(provider);
   }
   return (
-    <div
-      className={`flex flex-col items-center gap-3 rounded-3xl px-5 py-4 text-center ${glassClassName}`}
-    >
-      <p className="text-night/80 text-sm dark:text-white/80">
-        digital-lluc runs on real tokens, so sign in to talk. Free, capped per
-        day, no spam ever.
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        {(["google", "github"] as const).map((provider) => (
+    <div className="flex justify-center gap-3">
+      {(["google", "github"] as const).map((provider) => {
+        const label = `Continue with ${provider === "google" ? "Google" : "GitHub"}`;
+        return (
           <button
             key={provider}
             type="button"
+            aria-label={label}
+            title={label}
             onClick={() => signInWith(provider)}
-            className={`rounded-full px-5 py-2.5 text-sm ${glassClassName} ${pressableClassName}`}
+            className={`flex size-14 items-center justify-center rounded-full ${glassClassName} ${pressableClassName}`}
           >
-            Continue with {provider === "google" ? "Google" : "GitHub"}
+            <Logo name={provider} />
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
@@ -293,11 +274,13 @@ function Panel({
     >
       <div className="flex items-center justify-between px-5 pt-4 text-night/70 text-sm dark:text-white/70">
         <span className="font-semibold">digital-lluc</span>
-        <span className="flex items-center gap-2" role="status">
+        <span role="status">
           <span
-            className={`size-2 rounded-full ${STATUS_DOT_CLASS_BY_CONNECTION[connectionStatus]}`}
+            className={`block size-2 rounded-full ${STATUS_DOT_CLASS_BY_CONNECTION[connectionStatus]}`}
           />
-          {STATUS_LABEL_BY_CONNECTION[connectionStatus]}
+          <span className="sr-only">
+            {STATUS_LABEL_BY_CONNECTION[connectionStatus]}
+          </span>
         </span>
       </div>
 
@@ -308,9 +291,7 @@ function Panel({
         {isEmpty && (
           <li className="m-auto flex max-w-md flex-col items-center gap-4 text-center">
             <p className="text-night/70 dark:text-white/70">
-              Hi, I'm an AI version of Lluc. Ask me about his work, his
-              projects, or what he does off the clock. Type below, or turn on
-              the mic to talk.
+              Hi, I'm an AI version of Lluc.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {SUGGESTED_QUESTIONS.map((question) => (
@@ -357,9 +338,7 @@ function Panel({
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={
-                isMicOn ? "Speak, or type…" : "Say hi to digital-lluc…"
-              }
+              placeholder="Say hi…"
               enterKeyHint="send"
               className="w-full bg-transparent py-2 text-base outline-none placeholder:text-night/40 dark:placeholder:text-white/40"
             />

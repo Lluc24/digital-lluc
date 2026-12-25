@@ -80,7 +80,7 @@ export function useSessionClient(): SessionClient {
       case "daily-cap-exceeded":
         console.warn("🚫 daily cap reached");
         setNotice(
-          `Daily limit reached (${sessionStart.sessionsPerDay} sessions a day): digital-lluc runs on real tokens. Come back tomorrow, or email the analog version.`,
+          `Daily limit reached (${sessionStart.sessionsPerDay} sessions). Come back tomorrow.`,
         );
         return false;
       case "agent-unavailable":
